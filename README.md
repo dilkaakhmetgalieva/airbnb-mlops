@@ -1,10 +1,50 @@
 # Airbnb MLOps
 
-Курсовой проект ML/DLOps.
-Данные: Inside Airbnb.
-Задача семинара: чтение CSV из S3.
+Курсовой проект ML/DLOps. Данные: Inside Airbnb (Лондон).
 
-Среда запуска: VS Code (Jupyter Extension).
+## Задача
 
-Установка зависимостей:
-pip install boto3 pandas
+Регрессия: предсказание цены за ночь (`price`) по характеристикам жилья.
+
+## Данные
+
+Файл `prepared/train.csv` в бакете `mlops26-course-bucket` (Yandex Object Storage). Читается напрямую из S3 через boto3, скачивать вручную не нужно.
+
+## Файлы
+
+- `01_read_data.ipynb` - чтение CSV из S3
+- `01_training.ipynb` - обучение модели и метрики
+
+## Запуск
+
+Среда: VS Code (Jupyter Extension).
+
+```bash
+pip install boto3 pandas numpy scikit-learn
+```
+
+Ключи доступа к S3 хранятся локально в файле `secretkeys.py` (он в `.gitignore`):
+
+```python
+KEY_ID = "..."
+ACCESS_KEY = "..."
+```
+
+Ноутбуки запускаются сверху вниз (Restart → Run All).
+
+## Что сделано в `01_training.ipynb`
+
+- разбиение на train / validation / test (60/20/20)
+- предобработка: числовые признаки (медиана + StandardScaler), категориальные (OneHotEncoder)
+- сравнение моделей (Ridge, KNN, дерево, случайный лес), выбор по MAE на validation
+- финальная оценка на test
+
+## Результаты (test)
+
+Лучшая модель: случайный лес (`forest_tuned`).
+
+| MAE | RMSE | R² |
+|---|---|---|
+| 92.4 | 213.0 | 0.046 |
+
+Цена имеет длинный хвост (медиана 168, максимум 23686), поэтому RMSE и R² нестабильны. Основная метрика - MAE.
