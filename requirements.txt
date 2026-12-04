@@ -1,0 +1,4 @@
+boto3==1.43.111
+pandas==2.3.3
+numpy==2.5.1
+scikit-learn==1.9.1
