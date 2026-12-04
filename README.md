@@ -14,6 +14,12 @@
 
 - `01_read_data.ipynb` - чтение CSV из S3
 - `01_training.ipynb` - обучение модели и метрики
+- `02_pipeline.ipynb` - единый sklearn Pipeline
+- `train.py` - скрипт обучения
+- `Dockerfile.train`- образ для обучения
+- `compose.yaml` - запуск сервиса `train` с общим volume `model_data` для `model.pkl`
+- `requirements.txt` - версии библиотек
+
 
 ## Запуск
 
@@ -56,3 +62,15 @@ ACCESS_KEY = "..."
 - все обучаемые параметры (медианы, средние, категории) настраиваются только на train
 - обученный Pipeline сохраняется в `artifacts/model.pkl` через `pickle`
 - загруженный Pipeline даёт предсказания на сырых данных без повторного обучения
+
+## Docker: обучение
+
+Переменные окружения задаются в файле `.env` (образец в `.env.example`):
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`.
+
+```bash
+copy .env.example .env
+docker compose up --build train
+```
+
+Контейнер читает данные из S3, обучает Pipeline, считает метрики и сохраняет `model.pkl` в volume `model_data`, затем завершается с кодом 0.
