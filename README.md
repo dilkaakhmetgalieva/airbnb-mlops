@@ -19,6 +19,9 @@
 - `Dockerfile.train`- образ для обучения
 - `compose.yaml` - запуск сервиса `train` с общим volume `model_data` для `model.pkl`
 - `requirements.txt` - версии библиотек
+- `api.py` - FastAPI-приложение
+- `Dockerfile.api` - образ для API
+- `requirements-api.txt` - зависимости API
 
 
 ## Запуск
@@ -74,3 +77,25 @@ docker compose up --build train
 ```
 
 Контейнер читает данные из S3, обучает Pipeline, считает метрики и сохраняет `model.pkl` в volume `model_data`, затем завершается с кодом 0.
+
+## Docker: обучение и API
+
+Нужны переменные окружения в файле `.env` (образец в `.env.example`):
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`.
+
+```bash
+copy .env.example .env
+docker compose up --build
+```
+
+Сначала сервис `train` читает данные из S3, обучает Pipeline и сохраняет `model.pkl` в volume `model_data`. После успешного завершения запускается сервис `api` на порту 8000.
+
+Пример запроса:
+
+```bash
+curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"latitude": 51.51, "longitude": -0.12, "accommodates": 2, "bathrooms": 1.0, "bedrooms": 1.0, "beds": 1.0, "minimum_nights": 2.0, "neighbourhood_cleansed": "Westminster", "property_type": "Entire rental unit", "room_type": "Entire home/apt"}'
+```
+
+Ответ: `{"predicted_price": 299.5}`
+
+Документация API: http://localhost:8000/docs
