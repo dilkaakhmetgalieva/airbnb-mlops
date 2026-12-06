@@ -16,7 +16,7 @@
 - `01_training.ipynb` - обучение модели и метрики
 - `02_pipeline.ipynb` - единый sklearn Pipeline
 - `train.py` - скрипт обучения
-- `Dockerfile.train`- образ для обучения
+- `Dockerfile.train` - образ для обучения
 - `compose.yaml` - запуск сервиса `train` с общим volume `model_data` для `model.pkl`
 - `requirements.txt` - версии библиотек
 - `api.py` - FastAPI-приложение
@@ -50,13 +50,13 @@ ACCESS_KEY = "..."
 
 ## Результаты (test)
 
-Лучшая модель: случайный лес (`forest_tuned`).
+Лучшая модель: случайный лес (`RandomForestRegressor`).
 
 | MAE | RMSE | R² |
 |---|---|---|
-| 92.4 | 213.0 | 0.046 |
+| 74.6| 266.7 | 0.524 |
 
-Цена имеет длинный хвост (медиана 168, максимум 23686), поэтому RMSE и R² нестабильны. Основная метрика - MAE.
+Цена имеет длинный хвост (медиана 174, максимум 23686), поэтому RMSE и R² нестабильны. Основная метрика - MAE.
 
 ## Что сделано в `02_pipeline.ipynb`
 
@@ -96,6 +96,23 @@ docker compose up --build
 curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d '{"latitude": 51.51, "longitude": -0.12, "accommodates": 2, "bathrooms": 1.0, "bedrooms": 1.0, "beds": 1.0, "minimum_nights": 2.0, "neighbourhood_cleansed": "Westminster", "property_type": "Entire rental unit", "room_type": "Entire home/apt"}'
 ```
 
-Ответ: `{"predicted_price": 299.5}`
+**Через браузер:** откройте http://localhost:8000/docs, выберите `POST /predict`, нажмите **Try it out**, вставьте JSON и нажмите **Execute**:
+
+```json
+{
+  "latitude": 51.51,
+  "longitude": -0.12,
+  "accommodates": 2,
+  "bathrooms": 1.0,
+  "bedrooms": 1.0,
+  "beds": 1.0,
+  "minimum_nights": 2.0,
+  "neighbourhood_cleansed": "Westminster",
+  "property_type": "Entire rental unit",
+  "room_type": "Entire home/apt"
+}
+```
+
+Ответ: `{"predicted_price": 698.4}`
 
 Документация API: http://localhost:8000/docs
