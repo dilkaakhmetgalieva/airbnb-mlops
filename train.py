@@ -14,7 +14,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 S3_BUCKET = "mlops26-course-bucket"
-S3_KEY = "prepared/train.csv"
+S3_KEY = "prepared/listings.csv"
 
 s3 = boto3.client(
     "s3",
@@ -61,8 +61,7 @@ def main():
     final_pipeline = Pipeline([
         ("prepare", preprocessor),
         ("model", RandomForestRegressor(
-            n_estimators=100, max_depth=20, min_samples_leaf=3,
-            random_state=42, n_jobs=-1)),
+            n_estimators=100, random_state=42, n_jobs=-1)),
     ])
     final_pipeline.fit(X_train, y_train)
 

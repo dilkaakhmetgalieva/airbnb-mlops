@@ -8,7 +8,7 @@
 
 ## Данные
 
-Файл `prepared/train.csv` в бакете `mlops26-course-bucket` (Yandex Object Storage). Читается напрямую из S3 через boto3, скачивать вручную не нужно.
+Файл `prepared/listings.csv` в бакете `mlops26-course-bucket` (Yandex Object Storage). Читается напрямую из S3 через boto3, скачивать вручную не нужно.
 
 ## Файлы
 
