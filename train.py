@@ -32,15 +32,26 @@ def main():
     df = read_s3_csv(S3_BUCKET, S3_KEY)
     print("Размер:", df.shape)
 
+    df["snapshot_date"] = pd.to_datetime(df["snapshot_date"])
+
     target = "price"
     drop_cols = ["listing_id", "snapshot_date"]
 
     X = df.drop(columns=[target] + drop_cols).copy()
     y = df[target].copy()
 
-    X_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=42)
-    X_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=42)
-    print("train / validation / test:", len(X_train), len(X_val), len(X_test))
+    train_mask = df["snapshot_date"].dt.month == 3
+    val_mask = df["snapshot_date"].dt.month == 6
+    test_mask = df["snapshot_date"].dt.month == 9
+
+    X_train, y_train = X.loc[train_mask], y.loc[train_mask]
+    X_val, y_val = X.loc[val_mask], y.loc[val_mask]
+    X_test, y_test = X.loc[test_mask], y.loc[test_mask]
+
+    print("train / validation / test:",
+          len(X_train), len(X_val), len(X_test))
+
+    assert len(X_train) + len(X_val) + len(X_test) == len(X)
 
     numeric_columns = X.select_dtypes(include="number").columns.tolist()
     category_columns = X.select_dtypes(exclude="number").columns.tolist()
