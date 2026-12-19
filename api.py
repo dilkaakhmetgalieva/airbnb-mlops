@@ -1,14 +1,11 @@
 import pickle
+from contextlib import asynccontextmanager
+from typing import Optional
 
 import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel
-from typing import Optional
 
-with open("artifacts/model.pkl", "rb") as file:
-    model = pickle.load(file)
-
-app = FastAPI()
 
 class Listing(BaseModel):
     latitude: float
@@ -22,8 +19,24 @@ class Listing(BaseModel):
     property_type: str
     room_type: str
 
-@app.post("/predict")
-def predict(listing: Listing):
-    data = pd.DataFrame([listing.model_dump()])
-    price = model.predict(data)[0]
-    return {"predicted_price": round(float(price), 1)}
+
+def create_app(model_path="artifacts/model.pkl"):
+
+    @asynccontextmanager
+    async def lifespan(app):
+        with open(model_path, "rb") as file:
+            app.state.model = pickle.load(file)
+        yield
+
+    app = FastAPI(lifespan=lifespan)
+
+    @app.post("/predict")
+    def predict(listing: Listing):
+        data = pd.DataFrame([listing.model_dump()])
+        price = app.state.model.predict(data)[0]
+        return {"predicted_price": round(float(price), 1)}
+
+    return app
+
+
+app = create_app()
