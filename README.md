@@ -24,6 +24,8 @@
 - `api.py` - FastAPI-приложение
 - `Dockerfile.api` - образ для API
 - `requirements-api.txt` - зависимости API
+- `03_mlflow.ipynb` - логирование и сравнение экспериментов
+- `requirements-mlflow.txt` - зависимости для MLflow
 
 ## Запуск
 
@@ -133,3 +135,31 @@ curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" -
 Ожидаемый ответ: `{"predicted_price": 429.8}`
 
 Документация API: http://localhost:8000/docs
+
+## Что сделано в `03_mlflow.ipynb`
+
+- используется локальный MLflow с SQLite, без запуска отдельного сервера
+- переиспользуются функции из `train.py`
+- проведены два эксперимента с разными гиперпараметрами Random Forest
+- для каждого запуска сохранены параметры, метрики на validation и test, обученный Pipeline
+- сравнение экспериментов через `mlflow.search_runs()`
+- загрузка лучшей модели и проверка совпадения прогнозов
+
+| Модель | max_depth | min_samples_leaf | Val MAE | Test MAE | Test RMSE | Test R² |
+|---|---:|---:|---:|---:|---:|---:|
+| random_forest | None | 1 | 78.999 | 79.683 | 312.012 | 0.570 |
+| random_forest_tuned | 20 | 3 | 89.464 | 88.621 | 373.961 | 0.383 |
+
+По MAE на validation лучшей оказалась модель с базовыми параметрами, что соответствует результатам ДЗ1.
+
+## Запуск MLflow
+
+```bash
+pip install -r requirements-mlflow.txt
+```
+
+Для доступа к S3 используются переменные окружения из файла `.env`.
+
+Открыть `03_mlflow.ipynb` из корня проекта и выполнить все ячейки (Restart → Run All).
+
+База `mlflow.db` и артефакты создаются автоматически. Запуск предыдущих ноутбуков и Docker не требуется.
