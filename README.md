@@ -30,6 +30,8 @@
 - `pytest.ini` - настройки pytest
 - `requirements-dev.txt` - зависимости для тестирования
 - `.github/workflows/tests.yml` - автоматический запуск тестов через GitHub Actions
+- `make_predictions.py` - подготовка предсказаний для Streamlit
+- `predictions/` - CSV-файлы с предсказаниями модели
 
 ## Запуск
 
@@ -197,3 +199,21 @@ python -m pytest -v
 При каждом push и pull request GitHub Actions устанавливает Python 3.14 и зависимости из `requirements-dev.txt`, после чего запускает pytest.
 
 Доступ к S3, секретные ключи и запуск Docker не требуются. Результаты тестирования доступны во вкладке Actions на GitHub.
+
+## Подготовка предсказаний
+
+Скрипт `make_predictions.py` использует функции из `train.py`. Модель обучается на мартовских данных, после чего формируются предсказания для двух периодов:
+
+- `predictions/baseline.csv` - июнь 2026, 7193 предсказания;
+- `predictions/new.csv` - сентябрь 2026, 6961 предсказание.
+
+Оба файла содержат столбец `predicted_price`. Пропуски отсутствуют.
+
+Для повторного формирования предсказаний необходимо настроить `.env` для доступа к S3 и выполнить:
+
+```bash
+pip install -r requirements-mlflow.txt
+python make_predictions.py
+```
+
+Полученные файлы используются для сравнения распределений предсказаний в Streamlit.
