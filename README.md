@@ -29,6 +29,7 @@
 - `tests/` - тесты чтения данных, Pipeline и API
 - `pytest.ini` - настройки pytest
 - `requirements-dev.txt` - зависимости для тестирования
+- `.github/workflows/tests.yml` - автоматический запуск тестов через GitHub Actions
 
 ## Запуск
 
@@ -188,3 +189,11 @@ python -m pytest -v
 Результат локального запуска: 12 passed.
 
 После изменения `api.py` дополнительно проверена работа Docker Compose. Метрики модели и результат запроса к API совпадают с результатами ДЗ1.
+
+## CI (GitHub Actions)
+
+Автоматический запуск тестов настроен в `.github/workflows/tests.yml`.
+
+При каждом push и pull request GitHub Actions устанавливает Python 3.14 и зависимости из `requirements-dev.txt`, после чего запускает pytest.
+
+Доступ к S3, секретные ключи и запуск Docker не требуются. Результаты тестирования доступны во вкладке Actions на GitHub.
